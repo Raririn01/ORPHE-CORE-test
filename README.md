@@ -12,6 +12,7 @@ Happy hacking for ORPHE CORE with python!!
 3. **MongoDB Time Series Integration (`get_step_analysis.py`)**: พัฒนาระบบจัดเก็บข้อมูลดิบ (Raw Sensor 50Hz/200Hz) และข้อมูลก้าวเดิน (Step Analysis) ลง MongoDB ในรูปแบบ **Time Series Collection** โดยใช้สถาปัตยกรรม Queue-Writer ร่วมกับ Multi-threading เพื่อรับส่งข้อมูลความเร็วสูงโดยไม่ขัดขวางการทำงานหลักของ BLE
 4. **Webcam Video Synchronization (`get_step_analysis_with_video.py`)**: ระบบควบคุมกล้องเว็บแคมแยก Thread บันทึกวิดีโอพร้อมประทับเวลาที่มีความละเอียดระดับมิลลิวินาที (Millisecond timestamp overlay) ลงบนเฟรมแบบเรียลไทม์ ทำให้สามารถเทียบวิดีโอกับข้อมูลเซนเซอร์แบบ Frame-by-Frame ได้อย่างแม่นยำ
 5. **MongoDB Analysis Utility (`read_mongodb.py`)**: สคริปต์สืบค้นและวิเคราะห์ข้อมูลเบื้องต้นจาก MongoDB แสดงสถิติและตัวอย่างแพ็กเก็ตที่บันทึกได้
+6. **Cross-Platform GUI Recorder (`get_step_analysis_with_video_gui.py`)**: หน้าต่าง GUI (Tkinter + Pillow) รองรับทั้ง Windows และ macOS สำหรับเชื่อมต่อเซนเซอร์ซ้าย-ขวาแบบรายตัวหรืออัตโนมัติพร้อมแสดงสถานะ (ค้นหา/กำลังเชื่อม/เชื่อมสำเร็จ/ไม่สำเร็จ), แสดงภาพกล้องสดพร้อมจับเวลา, ตั้งชื่อไฟล์/บันทึกเป็นทั้งก่อนและหลังอัด, ปุ่มเปิดโฟลเดอร์, สลับหมายเลขกล้อง และเปิด/ปิด MongoDB
 
 ---
 
@@ -52,7 +53,7 @@ graph TD
 * MongoDB (ถ้าใช้ฟังก์ชันฐานข้อมูล)
 * แพ็กเกจไพธอนเสริม:
 ```bash
-pip install bleak pymongo opencv-python matplotlib python-osc
+pip install bleak pymongo opencv-python pillow matplotlib python-osc
 ```
 
 ---
@@ -78,7 +79,21 @@ python get_step_analysis_with_video.py
   * ข้อมูล CSV และ MongoDB
   * ไฟล์วิดีโอ `recording_[Timestamp].mp4` ที่มีเวลากำกับบนเฟรม ใช้เทียบเฟรมต่อเฟรมกับข้อมูลเซนเซอร์ในจุดที่สนใจ
 
-### 3. บันทึกรายงานการเดินมาตรฐาน ORPHE (59 คอลัมน์)
+### 3. โปรแกรมบันทึกข้อมูลและวิดีโอแบบ GUI (`get_step_analysis_with_video_gui.py`)
+แอปพลิเคชันหน้าต่างกราฟิกสำหรับ Windows และ macOS ที่รวมการเชื่อมต่อเซนเซอร์, พรีวิวกล้องสด, จับเวลา และบันทึกไฟล์ไว้ในหน้าจอเดียว
+```bash
+python get_step_analysis_with_video_gui.py
+```
+* **ความสามารถหลัก**:
+  * เชื่อมต่อ **ตัว sensor 1 / 2** แบบรายตัว หรือกด **เชื่อมต่ออัตโนมัติ** พร้อมแสดงไฟสถานะและข้อความสถานะแบบเรียลไทม์ (`ค้นหา` / `กำลังเชื่อม` / `เชื่อมสำเร็จ` / `ไม่สำเร็จ`) รองรับทั้ง MAC Address (Windows) และ CoreBluetooth UUID (macOS)
+  * แสดงภาพกล้องเว็บแคมแบบเรียลไทม์พร้อมตัวจับเวลาบันทึก (`00:00:00.0`) และตัวนับก้าว/แพ็กเก็ตเซนเซอร์
+  * ตั้งชื่อไฟล์เองได้ กด **บันทึกเป็น...** ได้ทั้งก่อนอัด (ตั้งปลายทางล่วงหน้า) และหลังอัดเสร็จ (คัดลอกไฟล์ชุดล่าสุดไปที่ใหม่ทันที) พร้อมปุ่ม **เปิดโฟลเดอร์**
+  * ปรับหมายเลขกล้อง (`0..5` + รีเฟรช) และเปิด/ปิดการบันทึก **MongoDB** (`orphe_gait_db`) ได้จากหน้าจอ
+* **ผลลัพธ์ที่ได้**:
+  * `<ชื่อไฟล์>.mp4`, `<ชื่อไฟล์>_gait.csv`, `<ชื่อไฟล์>_sensor.csv` และข้อมูลใน MongoDB (ถ้าเปิดใช้งาน)
+* **หมายเหตุสำหรับ macOS**: กรุณาอนุญาตสิทธิ์ **Camera** ให้แอปที่ใช้รัน (เช่น Terminal / iTerm2 / VS Code) ใน *System Settings → Privacy & Security → Camera* และหากกล้อง index `0` จับภาพจาก iPhone Continuity Camera ให้เปลี่ยนช่อง `กล้อง` เป็น `1` แล้วกด `เปิด/รีเฟรชกล้อง`
+
+### 4. บันทึกรายงานการเดินมาตรฐาน ORPHE (59 คอลัมน์)
 สคริปต์ `save_gait_csv.py` คำนวณความสมมาตรซ้ายขวา (Symmetry) รอบจังหวะ (Rhythm) อัตราลงเท้าเฉลี่ย รวมถึงคะแนนวิเคราะห์ 4 ด้าน (Propulsion, Consistency, Symmetry, Absorption)
 ```bash
 python save_gait_csv.py
@@ -86,7 +101,7 @@ python save_gait_csv.py
 * **ผลลัพธ์ที่ได้**:
   * `orphe_gait_analysis.csv` ที่มีโครงสร้างคอลัมน์เหมือนรายงานทางการของ ORPHE App ทั้งหมด 59 คอลัมน์
 
-### 4. ตรวจสอบข้อมูลใน MongoDB
+### 5. ตรวจสอบข้อมูลใน MongoDB
 ใช้ `read_mongodb.py` เพื่อเช็กจำนวนข้อมูล ช่วงเวลา และตัวอย่างเอกสารในฐานข้อมูล
 ```bash
 python read_mongodb.py
